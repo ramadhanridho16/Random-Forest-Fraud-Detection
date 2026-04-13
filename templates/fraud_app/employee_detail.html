@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Detail {{ employee.employee_id }}{% endblock %}
+
+{% block content %}
+<section class="grid">
+    <article>
+        <h1>{{ employee.employee_id }}</h1>
+        <p><strong>Nama:</strong> {{ employee.employee_name|default:"-" }}</p>
+        <p><strong>Department:</strong> {{ employee.department }}</p>
+        <p><strong>Position:</strong> {{ employee.position }}</p>
+        <p><strong>Grade:</strong> {{ employee.grade.grade }}</p>
+        <p><strong>Masa kerja:</strong> {{ employee.tenure_years }} tahun</p>
+    </article>
+    <article>
+        <h2>Payroll</h2>
+        {% if payroll_record %}
+        <p><strong>Salary system:</strong> Rp {{ payroll_record.salary_system }}</p>
+        <p><strong>Salary received:</strong> Rp {{ payroll_record.salary_received }}</p>
+        <p><strong>Difference:</strong> Rp {{ payroll_record.salary_difference }}</p>
+        <p><strong>Fraud flag:</strong> {% if payroll_record.fraud_flag %}Ya{% else %}Tidak{% endif %}</p>
+        {% else %}
+        <p>Data payroll belum tersedia.</p>
+        {% endif %}
+    </article>
+</section>
+
+<section>
+    <h2>Riwayat Procurement</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Vendor</th>
+                    <th>Price Difference</th>
+                    <th>Fraud</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in employee.procurements.all %}
+                <tr>
+                    <td>{{ item.procurement_id }}</td>
+                    <td>{{ item.vendor.vendor_name }}</td>
+                    <td>Rp {{ item.price_difference }}</td>
+                    <td>{% if item.fraud_flag %}Ya{% else %}Tidak{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">Belum ada procurement untuk karyawan ini.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Fraud{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <h1>Dashboard Fraud Detection</h1>
+        <p>Data pada halaman ini diimpor dari <code>dataset/fraud_system_full.json</code> lalu disimpan ke SQLite melalui model Django.</p>
+    </div>
+</section>
+
+<section class="grid stats-grid">
+    <article>
+        <h3>{{ employee_count }}</h3>
+        <p>Total Karyawan</p>
+    </article>
+    <article>
+        <h3>{{ vendor_count }}</h3>
+        <p>Total Vendor</p>
+    </article>
+    <article>
+        <h3>{{ payroll_summary.total|default:0 }}</h3>
+        <p>Total Payroll</p>
+    </article>
+    <article>
+        <h3>{{ procurement_summary.total|default:0 }}</h3>
+        <p>Total Procurement</p>
+    </article>
+</section>
+
+<section class="grid">
+    <article>
+        <header><h2>Ringkasan Payroll</h2></header>
+        <p>Fraud terdeteksi: <strong>{{ payroll_summary.fraud_total|default:0 }}</strong></p>
+        <p>Total selisih gaji: <strong>Rp {{ payroll_summary.salary_gap|default:0 }}</strong></p>
+        <a href="{% url 'payroll_list' %}" role="button">Lihat Payroll</a>
+    </article>
+    <article>
+        <header><h2>Ringkasan Procurement</h2></header>
+        <p>Fraud terdeteksi: <strong>{{ procurement_summary.fraud_total|default:0 }}</strong></p>
+        <p>Total selisih harga: <strong>Rp {{ procurement_summary.price_gap|default:0 }}</strong></p>
+        <a href="{% url 'procurement_list' %}" role="button">Lihat Procurement</a>
+    </article>
+</section>
+
+<section class="grid">
+    <article>
+        <header><h2>10 Payroll Awal</h2></header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Selisih</th>
+                        <th>Fraud</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_payrolls %}
+                    <tr>
+                        <td><a href="{% url 'employee_detail' item.employee.employee_id %}">{{ item.employee.employee_id }}</a></td>
+                        <td>Rp {{ item.salary_difference }}</td>
+                        <td>{% if item.fraud_flag %}Ya{% else %}Tidak{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">Belum ada data payroll. Jalankan import terlebih dahulu.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+    <article>
+        <header><h2>10 Procurement Awal</h2></header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Vendor</th>
+                        <th>Fraud</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_procurements %}
+                    <tr>
+                        <td>{{ item.procurement_id }}</td>
+                        <td>{{ item.vendor.vendor_name }}</td>
+                        <td>{% if item.fraud_flag %}Ya{% else %}Tidak{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">Belum ada data procurement. Jalankan import terlebih dahulu.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}

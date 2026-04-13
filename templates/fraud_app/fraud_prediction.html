@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Prediksi Fraud Random Forest{% endblock %}
+
+{% block content %}
+<section class="prediction-hero">
+    <div class="hero-copy">
+        <span class="eyebrow">Machine Learning Ops</span>
+        <h1>Prediksi Fraud Random Forest</h1>
+        <p>Model disimpan sebagai file <code>.pkl</code> sehingga halaman ini hanya memuat hasil prediksi dan metrik dari cache model. Gunakan tombol retrain saat data SQLite berubah.</p>
+        <div class="hero-actions">
+            <form method="post" class="retrain-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="retrain">
+                <button type="submit" class="contrast">Retrain Model</button>
+            </form>
+            <div class="hero-note">
+                <span>Payroll model</span>
+                <strong>{{ payroll_trained_at }}</strong>
+            </div>
+            <div class="hero-note">
+                <span>Procurement model</span>
+                <strong>{{ procurement_trained_at }}</strong>
+            </div>
+        </div>
+    </div>
+    <aside class="hero-panel">
+        <div class="signal-card danger">
+            <span class="signal-label">Fraud Signals</span>
+            <strong>{{ payroll_result.fraud_predictions|add:procurement_result.fraud_predictions }}</strong>
+            <span>prediksi fraud pada sampel uji</span>
+        </div>
+        <div class="signal-card neutral">
+            <span class="signal-label">Model Cache</span>
+            <strong>2 file .pkl</strong>
+            <span>tanpa retrain di setiap request</span>
+        </div>
+    </aside>
+</section>
+
+<section class="input-intro">
+    <div>
+        <span class="eyebrow">Data Entry</span>
+        <h2>Input Data Baru</h2>
+        <p>Form di bawah ini berasal dari model Django dan tervalidasi sebelum data masuk ke SQLite. Setelah submit, sistem akan memprediksi sendiri apakah data baru termasuk fraud atau normal.</p>
+    </div>
+    <div class="input-intro-note">
+        <strong>Urutan pakai:</strong>
+        <span>Generate contoh jika perlu, ubah nilainya, lalu submit. Jika tipe data atau aturan model tidak cocok, sistem akan menolak penyimpanan sebelum masuk database.</span>
+    </div>
+</section>
+
+<section class="entry-tabs" data-active-tab="{{ active_input_tab }}">
+    <div class="tab-switcher" role="tablist" aria-label="Input data fraud">
+        <button type="button" class="tab-trigger {% if active_input_tab == 'payroll' %}is-active{% endif %}" data-tab-target="payroll" role="tab" aria-selected="{% if active_input_tab == 'payroll' %}true{% else %}false{% endif %}">Payroll</button>
+        <button type="button" class="tab-trigger {% if active_input_tab == 'procurement' %}is-active{% endif %}" data-tab-target="procurement" role="tab" aria-selected="{% if active_input_tab == 'procurement' %}true{% else %}false{% endif %}">Procurement</button>
+    </div>
+
+    <div class="tab-panel {% if active_input_tab == 'payroll' %}is-active{% endif %}" data-tab-panel="payroll" role="tabpanel">
+        <article class="entry-card">
+            <div class="section-head entry-head">
+                <div>
+                    <span class="eyebrow">Validated Input</span>
+                    <h2>Input Payroll</h2>
+                </div>
+                <p>Field payroll mengikuti struktur model <code>PayrollRecord</code> dan label fraud ditentukan oleh model ML.</p>
+            </div>
+            {% if payroll_form.non_field_errors %}
+            <div class="form-errors">{{ payroll_form.non_field_errors }}</div>
+            {% endif %}
+            <form method="post" class="entry-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="submit_payroll">
+                <div class="form-grid">
+                    {% for field in payroll_form %}
+                    <div class="form-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="form-actions">
+                    <button type="submit">Submit Payroll dan Deteksi</button>
+                </div>
+            </form>
+            <form method="post" class="secondary-form-actions">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate_payroll">
+                <button type="submit" class="secondary">Generate Contoh Payroll</button>
+            </form>
+        </article>
+    </div>
+
+    <div class="tab-panel {% if active_input_tab == 'procurement' %}is-active{% endif %}" data-tab-panel="procurement" role="tabpanel">
+        <article class="entry-card">
+            <div class="section-head entry-head">
+                <div>
+                    <span class="eyebrow">Validated Input</span>
+                    <h2>Input Procurement</h2>
+                </div>
+                <p>Field procurement mengikuti struktur model <code>ProcurementRecord</code> dan label fraud ditentukan oleh model ML.</p>
+            </div>
+            {% if procurement_form.non_field_errors %}
+            <div class="form-errors">{{ procurement_form.non_field_errors }}</div>
+            {% endif %}
+            <form method="post" class="entry-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="submit_procurement">
+                <div class="form-grid">
+                    {% for field in procurement_form %}
+                    <div class="form-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="form-actions">
+                    <button type="submit">Submit Procurement dan Deteksi</button>
+                </div>
+            </form>
+            <form method="post" class="secondary-form-actions">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate_procurement">
+                <button type="submit" class="secondary">Generate Contoh Procurement</button>
+            </form>
+        </article>
+    </div>
+</section>
+
+{% if latest_prediction %}
+<section class="prediction-result-panel {% if latest_prediction.predicted_fraud %}fraud{% else %}safe{% endif %}">
+    <div>
+        <span class="eyebrow">Latest Detection</span>
+        <h2>Prediksi: {% if latest_prediction.predicted_fraud %}FRAUD{% else %}NORMAL{% endif %}</h2>
+        <p>Record <strong>{{ latest_prediction.module }}</strong> dengan ID <code>{{ latest_prediction.record_id }}</code> telah disimpan dan dianalisis oleh model.</p>
+    </div>
+    <div class="prediction-result-metrics">
+        <div>
+            <span>Probabilitas Fraud</span>
+            <strong>{{ latest_prediction.fraud_probability }}%</strong>
+        </div>
+        <div>
+            <span>Status Deteksi</span>
+            <strong>{% if latest_prediction.predicted_fraud %}Perlu Review{% else %}Aman{% endif %}</strong>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="fraud-rate-grid">
+    <article class="rate-card">
+        <div class="rate-copy">
+            <span class="eyebrow">Live Fraud Rate</span>
+            <h3>{{ payroll_rate.label }}</h3>
+            <p>{{ payroll_rate.fraud_rows }} dari {{ payroll_rate.total_rows }} record payroll ditandai fraud pada data aktual.</p>
+            <div class="rate-legend">
+                <span><i class="legend-swatch fraud-swatch"></i> Fraud: {{ payroll_rate.fraud_rows }}</span>
+                <span><i class="legend-swatch safe-swatch"></i> Normal: {{ payroll_rate.safe_rows }}</span>
+            </div>
+        </div>
+        <div class="mini-donut" style="--fraud-deg: {{ payroll_rate.degrees }}deg; --fraud-accent: {{ payroll_rate.accent }};">
+            <div class="mini-donut-core">
+                <strong>{{ payroll_rate.rate }}%</strong>
+                <span>Fraud Rate</span>
+            </div>
+        </div>
+    </article>
+    <article class="rate-card">
+        <div class="rate-copy">
+            <span class="eyebrow">Live Fraud Rate</span>
+            <h3>{{ procurement_rate.label }}</h3>
+            <p>{{ procurement_rate.fraud_rows }} dari {{ procurement_rate.total_rows }} record procurement ditandai fraud pada data aktual.</p>
+            <div class="rate-legend">
+                <span><i class="legend-swatch fraud-swatch"></i> Fraud: {{ procurement_rate.fraud_rows }}</span>
+                <span><i class="legend-swatch safe-swatch"></i> Normal: {{ procurement_rate.safe_rows }}</span>
+            </div>
+        </div>
+        <div class="mini-donut" style="--fraud-deg: {{ procurement_rate.degrees }}deg; --fraud-accent: {{ procurement_rate.accent }};">
+            <div class="mini-donut-core">
+                <strong>{{ procurement_rate.rate }}%</strong>
+                <span>Fraud Rate</span>
+            </div>
+        </div>
+    </article>
+</section>
+
+<section class="metric-grid">
+    <article class="metric-card payroll-card">
+        <div class="card-topline">
+            <span class="eyebrow">Payroll Model</span>
+            <span class="status-pill">{{ payroll_result.total_rows }} record</span>
+        </div>
+        <h2>{{ payroll_result.dataset_name }}</h2>
+        <div class="metric-rail">
+            <div><span>Akurasi</span><strong>{{ payroll_result.accuracy }}%</strong></div>
+            <div><span>Precision</span><strong>{{ payroll_result.precision }}%</strong></div>
+            <div><span>Recall</span><strong>{{ payroll_result.recall }}%</strong></div>
+            <div><span>Train/Test</span><strong>{{ payroll_result.train_rows }}/{{ payroll_result.test_rows }}</strong></div>
+        </div>
+        <p class="card-footnote">Model file: <code>{{ payroll_result.model_path }}</code></p>
+    </article>
+    <article class="metric-card procurement-card">
+        <div class="card-topline">
+            <span class="eyebrow">Procurement Model</span>
+            <span class="status-pill">{{ procurement_result.total_rows }} record</span>
+        </div>
+        <h2>{{ procurement_result.dataset_name }}</h2>
+        <div class="metric-rail">
+            <div><span>Akurasi</span><strong>{{ procurement_result.accuracy }}%</strong></div>
+            <div><span>Precision</span><strong>{{ procurement_result.precision }}%</strong></div>
+            <div><span>Recall</span><strong>{{ procurement_result.recall }}%</strong></div>
+            <div><span>Train/Test</span><strong>{{ procurement_result.train_rows }}/{{ procurement_result.test_rows }}</strong></div>
+        </div>
+        <p class="card-footnote">Model file: <code>{{ procurement_result.model_path }}</code></p>
+    </article>
+</section>
+
+<section class="prediction-section">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">Scored Samples</span>
+            <h2>Prediksi Payroll</h2>
+        </div>
+        <p>20 record uji dengan probabilitas fraud tertinggi.</p>
+    </div>
+    <div class="table-wrap prediction-table-wrap">
+        <table class="prediction-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Department</th>
+                    <th>Difference</th>
+                    <th>Probabilitas</th>
+                    <th>Aktual</th>
+                    <th>Prediksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in payroll_result.rows %}
+                <tr>
+                    <td>{{ item.record_id }}</td>
+                    <td>{{ item.department }}</td>
+                    <td>Rp {{ item.difference }}</td>
+                    <td><span class="probability-pill">{{ item.fraud_probability }}%</span></td>
+                    <td><span class="result-pill {% if item.actual_fraud %}fraud{% else %}safe{% endif %}">{% if item.actual_fraud %}Fraud{% else %}Normal{% endif %}</span></td>
+                    <td><span class="result-pill {% if item.predicted_fraud %}fraud{% else %}safe{% endif %}">{% if item.predicted_fraud %}Fraud{% else %}Normal{% endif %}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">Data payroll belum cukup untuk melatih model.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="prediction-section">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">Scored Samples</span>
+            <h2>Prediksi Procurement</h2>
+        </div>
+        <p>20 record uji dengan probabilitas fraud tertinggi.</p>
+    </div>
+    <div class="table-wrap prediction-table-wrap">
+        <table class="prediction-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Department</th>
+                    <th>Difference</th>
+                    <th>Probabilitas</th>
+                    <th>Aktual</th>
+                    <th>Prediksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in procurement_result.rows %}
+                <tr>
+                    <td>{{ item.record_id }}</td>
+                    <td>{{ item.department }}</td>
+                    <td>Rp {{ item.difference }}</td>
+                    <td><span class="probability-pill">{{ item.fraud_probability }}%</span></td>
+                    <td><span class="result-pill {% if item.actual_fraud %}fraud{% else %}safe{% endif %}">{% if item.actual_fraud %}Fraud{% else %}Normal{% endif %}</span></td>
+                    <td><span class="result-pill {% if item.predicted_fraud %}fraud{% else %}safe{% endif %}">{% if item.predicted_fraud %}Fraud{% else %}Normal{% endif %}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">Data procurement belum cukup untuk melatih model.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+(() => {
+    const tabRoot = document.querySelector('.entry-tabs');
+    if (!tabRoot) return;
+
+    const triggers = Array.from(tabRoot.querySelectorAll('.tab-trigger'));
+    const panels = Array.from(tabRoot.querySelectorAll('.tab-panel'));
+
+    function activateTab(target) {
+        triggers.forEach((button) => {
+            const active = button.dataset.tabTarget === target;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((panel) => {
+            const active = panel.dataset.tabPanel === target;
+            panel.classList.toggle('is-active', active);
+        });
+        tabRoot.dataset.activeTab = target;
+    }
+
+    const defaultTab = tabRoot.dataset.activeTab || 'payroll';
+    activateTab(defaultTab);
+
+    triggers.forEach((button) => {
+        button.addEventListener('click', () => activateTab(button.dataset.tabTarget));
+    });
+})();
+</script>
+{% endblock %}

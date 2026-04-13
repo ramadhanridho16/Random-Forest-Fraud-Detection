@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Data Payroll{% endblock %}
+
+{% block content %}
+<section>
+    <h1>Data Payroll</h1>
+    <p>Data ini berasal dari section <code>payroll</code> pada JSON dan tersimpan sebagai tabel SQLite.</p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>System</th>
+                    <th>Received</th>
+                    <th>Difference</th>
+                    <th>Checker</th>
+                    <th>Signer</th>
+                    <th>Fraud</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in payrolls %}
+                <tr>
+                    <td><a href="{% url 'employee_detail' item.employee.employee_id %}">{{ item.employee.employee_id }}</a></td>
+                    <td>Rp {{ item.salary_system }}</td>
+                    <td>Rp {{ item.salary_received }}</td>
+                    <td>Rp {{ item.salary_difference }}</td>
+                    <td>{% if item.checker_approved %}Ya{% else %}Tidak{% endif %}</td>
+                    <td>{% if item.signer_approved %}Ya{% else %}Tidak{% endif %}</td>
+                    <td>{% if item.fraud_flag %}Ya{% else %}Tidak{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">Belum ada data payroll.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

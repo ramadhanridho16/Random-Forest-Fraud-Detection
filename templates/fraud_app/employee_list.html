@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Data Karyawan{% endblock %}
+
+{% block content %}
+<section>
+    <h1>Data Karyawan</h1>
+    <p>Daftar karyawan yang dibentuk dari section <code>employees</code> pada JSON.</p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama</th>
+                    <th>Department</th>
+                    <th>Position</th>
+                    <th>Grade</th>
+                    <th>Tenure</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                <tr>
+                    <td><a href="{% url 'employee_detail' employee.employee_id %}">{{ employee.employee_id }}</a></td>
+                    <td>{{ employee.employee_name|default:"-" }}</td>
+                    <td>{{ employee.department }}</td>
+                    <td>{{ employee.position }}</td>
+                    <td>{{ employee.grade.grade }}</td>
+                    <td>{{ employee.tenure_years }} tahun</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">Belum ada data karyawan.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

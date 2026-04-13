@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Data Procurement{% endblock %}
+
+{% block content %}
+<section>
+    <h1>Data Procurement</h1>
+    <p>Data ini berasal dari section <code>procurement</code> pada JSON dan dihubungkan dengan karyawan serta vendor.</p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Employee</th>
+                    <th>Vendor</th>
+                    <th>Harga Sistem</th>
+                    <th>Harga Aktual</th>
+                    <th>Selisih Harga</th>
+                    <th>Mismatch</th>
+                    <th>Fraud</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in procurements %}
+                <tr>
+                    <td>{{ item.procurement_id }}</td>
+                    <td><a href="{% url 'employee_detail' item.employee.employee_id %}">{{ item.employee.employee_id }}</a></td>
+                    <td>{{ item.vendor.vendor_name }}</td>
+                    <td>Rp {{ item.price_system }}</td>
+                    <td>Rp {{ item.price_actual }}</td>
+                    <td>Rp {{ item.price_difference }}</td>
+                    <td>{% if item.account_mismatch_flag %}Ya{% else %}Tidak{% endif %}</td>
+                    <td>{% if item.fraud_flag %}Ya{% else %}Tidak{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8">Belum ada data procurement.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

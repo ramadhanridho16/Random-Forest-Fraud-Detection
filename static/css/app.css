@@ -1,0 +1,943 @@
+:root {
+    --pico-font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    --pico-background-color: #f6f1e8;
+    --pico-card-background-color: rgba(17, 24, 39, 0.88);
+    --pico-color: #f4efe6;
+    --pico-muted-color: #a89f93;
+    --pico-primary: #d3683c;
+    --pico-primary-hover: #b45228;
+    --pico-primary-focus: rgba(211, 104, 60, 0.25);
+    --surface-dark: rgba(15, 22, 34, 0.86);
+    --surface-soft: rgba(255, 255, 255, 0.08);
+    --surface-line: rgba(255, 255, 255, 0.1);
+    --text-strong: #fff8ef;
+    --text-soft: #d7ccbc;
+    --accent-blue: #86b4ff;
+    --accent-gold: #f0c36b;
+    --accent-red: #f36c5f;
+    --accent-green: #4fd1a5;
+    --shadow-soft: 0 24px 60px rgba(36, 24, 16, 0.22);
+}
+
+body {
+    min-height: 100vh;
+    color: var(--text-strong);
+    background:
+        radial-gradient(circle at top left, rgba(240, 195, 107, 0.28), transparent 25%),
+        radial-gradient(circle at top right, rgba(134, 180, 255, 0.22), transparent 28%),
+        linear-gradient(135deg, #f5ecdf 0%, #efe2d0 36%, #ecd7bd 100%);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at center, black 45%, transparent 85%);
+    opacity: 0.28;
+}
+
+.page-shell {
+    position: relative;
+    padding: 28px 0 48px;
+}
+
+.app-shell {
+    position: relative;
+    z-index: 1;
+}
+
+main.container {
+    max-width: 1280px;
+}
+
+.main-nav {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(117, 82, 57, 0.15);
+    border-radius: 24px;
+    background: rgba(255, 250, 244, 0.58);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-soft);
+}
+
+.main-nav ul:last-child {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.main-nav a {
+    color: #5a2b16;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand-lockup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.brand-kicker,
+.eyebrow {
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    color: #8c5735;
+}
+
+.brand-lockup strong {
+    color: #2f160d;
+    font-size: 1.25rem;
+}
+
+.flash-stack {
+    margin-bottom: 1rem;
+}
+
+.flash {
+    margin: 0;
+    padding: 0.95rem 1.1rem;
+    border-radius: 18px;
+    border: 1px solid rgba(79, 209, 165, 0.22);
+    background: rgba(79, 209, 165, 0.12);
+    color: #174a38;
+    font-weight: 700;
+}
+
+.hero,
+.prediction-hero,
+.metric-card,
+.prediction-section,
+.rate-card,
+article {
+    box-shadow: var(--shadow-soft);
+}
+
+.hero,
+.prediction-section,
+.metric-card,
+.rate-card,
+article {
+    border: 1px solid var(--surface-line);
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgba(16, 21, 31, 0.94) 0%, rgba(22, 29, 42, 0.9) 100%);
+}
+
+.hero,
+.prediction-section,
+.rate-card,
+article {
+    padding: 1.45rem;
+}
+
+.hero h1,
+.prediction-hero h1 {
+    margin-bottom: 0.45rem;
+    color: var(--text-strong);
+    font-size: clamp(2.3rem, 4vw, 4.2rem);
+    line-height: 0.96;
+}
+
+.hero p,
+.prediction-hero p,
+.section-head p,
+.card-footnote,
+.rate-copy p {
+    color: var(--text-soft);
+}
+
+.prediction-hero {
+    display: grid;
+    grid-template-columns: 1.45fr 0.8fr;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+    padding: 1.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 32px;
+    background:
+        radial-gradient(circle at top right, rgba(211, 104, 60, 0.28), transparent 26%),
+        linear-gradient(145deg, rgba(18, 24, 35, 0.96), rgba(28, 18, 14, 0.92));
+}
+
+.hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: stretch;
+}
+
+.retrain-form {
+    margin: 0;
+}
+
+.retrain-form button {
+    min-width: 190px;
+    height: 100%;
+    margin: 0;
+    border-radius: 18px;
+    border: none;
+    background: linear-gradient(135deg, #d3683c, #ef9f5f);
+    color: #fff7ef;
+    font-weight: 800;
+    box-shadow: 0 12px 28px rgba(211, 104, 60, 0.28);
+}
+
+.hero-note {
+    min-width: 190px;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.hero-note span,
+.signal-label,
+.metric-rail span,
+.card-topline .status-pill {
+    display: block;
+    color: var(--text-soft);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.hero-note strong,
+.signal-card strong,
+.metric-rail strong {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--text-strong);
+}
+
+.hero-panel {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.signal-card {
+    padding: 1rem;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.signal-card strong {
+    font-size: 2rem;
+}
+
+.signal-card.danger {
+    background: linear-gradient(180deg, rgba(243, 108, 95, 0.18), rgba(243, 108, 95, 0.07));
+}
+
+.signal-card.neutral {
+    background: linear-gradient(180deg, rgba(134, 180, 255, 0.18), rgba(134, 180, 255, 0.08));
+}
+
+.fraud-rate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.rate-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.rate-copy {
+    max-width: 70%;
+}
+
+.rate-copy h3 {
+    margin: 0.35rem 0 0.45rem;
+    font-size: 1.6rem;
+}
+
+.rate-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 0.9rem;
+    color: var(--text-soft);
+    font-size: 0.95rem;
+}
+
+.legend-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 0.45rem;
+    border-radius: 999px;
+}
+
+.fraud-swatch {
+    background: var(--accent-red);
+}
+
+.safe-swatch {
+    background: var(--accent-green);
+}
+
+.mini-donut {
+    --fraud-deg: 0deg;
+    --fraud-accent: var(--accent-red);
+    position: relative;
+    width: 132px;
+    height: 132px;
+    flex: 0 0 132px;
+    border-radius: 50%;
+    background: conic-gradient(var(--fraud-accent) 0deg var(--fraud-deg), rgba(255, 255, 255, 0.08) var(--fraud-deg) 360deg);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.25);
+}
+
+.mini-donut::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(12, 18, 27, 0.95), rgba(20, 27, 39, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mini-donut-core {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    text-align: center;
+}
+
+.mini-donut-core strong {
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.mini-donut-core span {
+    margin-top: 0.25rem;
+    color: var(--text-soft);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.metric-card {
+    padding: 1.35rem;
+}
+
+.card-topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+}
+
+.status-pill,
+.probability-pill,
+.result-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.status-pill {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.metric-card h2 {
+    margin: 0.55rem 0 1rem;
+    font-size: 2rem;
+}
+
+.metric-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.metric-rail div {
+    padding: 0.9rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.payroll-card {
+    background: linear-gradient(160deg, rgba(13, 27, 43, 0.97), rgba(28, 46, 70, 0.9));
+}
+
+.procurement-card {
+    background: linear-gradient(160deg, rgba(44, 24, 17, 0.97), rgba(68, 40, 26, 0.92));
+}
+
+.prediction-section {
+    margin-bottom: 1rem;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+}
+
+.section-head h2 {
+    margin: 0.2rem 0 0;
+}
+
+.prediction-table-wrap {
+    padding: 0.2rem;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.prediction-table {
+    margin: 0;
+    background: transparent;
+}
+
+.prediction-table thead th {
+    color: #f6d8bb;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.prediction-table tbody tr:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.prediction-table tbody tr:hover {
+    background: rgba(134, 180, 255, 0.08);
+}
+
+.probability-pill {
+    background: rgba(240, 195, 107, 0.14);
+    color: #ffd992;
+}
+
+.result-pill.safe {
+    background: rgba(79, 209, 165, 0.14);
+    color: #8ff0ca;
+}
+
+.result-pill.fraud {
+    background: rgba(243, 108, 95, 0.16);
+    color: #ffb1a8;
+}
+
+.stats-grid article h3 {
+    margin-bottom: 0.25rem;
+    font-size: 2.5rem;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table td,
+table th {
+    white-space: nowrap;
+}
+
+code {
+    padding: 0.18rem 0.45rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffe0bf;
+}
+
+@media (max-width: 960px) {
+    .prediction-hero,
+    .metric-grid,
+    .fraud-rate-grid,
+    .section-head {
+        grid-template-columns: 1fr;
+        display: grid;
+    }
+
+    .rate-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .rate-copy {
+        max-width: 100%;
+    }
+
+    .section-head {
+        align-items: start;
+    }
+}
+
+@media (max-width: 720px) {
+    .main-nav {
+        padding: 1rem;
+    }
+
+    .main-nav,
+    .main-nav ul,
+    .hero-actions,
+    .metric-rail {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .main-nav ul:last-child {
+        align-items: flex-start;
+    }
+
+    .prediction-hero,
+    .metric-card,
+    .prediction-section,
+    .hero,
+    .rate-card,
+    article {
+        padding: 1.15rem;
+    }
+}
+
+.flash-error {
+    border-color: rgba(243, 108, 95, 0.28);
+    background: rgba(243, 108, 95, 0.12);
+    color: #5b1913;
+}
+
+.flash-info {
+    border-color: rgba(134, 180, 255, 0.28);
+    background: rgba(134, 180, 255, 0.12);
+    color: #14365b;
+}
+
+.entry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.entry-card {
+    padding: 1.35rem;
+}
+
+.entry-head {
+    margin-bottom: 1rem;
+}
+
+.entry-form,
+.secondary-form-actions {
+    margin: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.95rem;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.form-field label {
+    color: var(--text-strong);
+    font-weight: 700;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    margin: 0;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-strong);
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    border-color: rgba(240, 195, 107, 0.65);
+    box-shadow: 0 0 0 0.2rem rgba(240, 195, 107, 0.12);
+}
+
+.form-field small {
+    color: var(--text-soft);
+}
+
+.field-error,
+.form-errors {
+    margin: 0;
+    color: #ffb1a8;
+    font-size: 0.92rem;
+}
+
+.form-errors ul {
+    margin: 0;
+}
+
+.form-actions {
+    margin-top: 1rem;
+}
+
+.form-actions button,
+.secondary-form-actions button {
+    margin: 0;
+    border-radius: 16px;
+}
+
+.secondary-form-actions {
+    margin-top: 0.8rem;
+}
+
+.secondary-form-actions .secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 960px) {
+    .entry-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.input-intro {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: start;
+    margin-bottom: 1rem;
+    padding: 1.15rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    background: rgba(20, 26, 38, 0.78);
+    box-shadow: var(--shadow-soft);
+}
+
+.input-intro h2 {
+    margin: 0.25rem 0 0.4rem;
+}
+
+.input-intro-note {
+    max-width: 360px;
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.input-intro-note strong {
+    display: block;
+    margin-bottom: 0.3rem;
+}
+
+@media (max-width: 960px) {
+    .input-intro {
+        flex-direction: column;
+    }
+
+    .input-intro-note {
+        max-width: 100%;
+    }
+}
+
+.entry-tabs {
+    margin-bottom: 1.2rem;
+}
+
+.tab-switcher {
+    display: inline-flex;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0.4rem;
+    border-radius: 999px;
+    background: rgba(20, 26, 38, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-soft);
+}
+
+.tab-trigger {
+    min-width: 160px;
+    margin: 0;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-soft);
+    font-weight: 800;
+}
+
+.tab-trigger.is-active {
+    background: linear-gradient(135deg, #d3683c, #ef9f5f);
+    color: #fff7ef;
+    box-shadow: 0 10px 22px rgba(211, 104, 60, 0.22);
+}
+
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.is-active {
+    display: block;
+}
+
+@media (max-width: 720px) {
+    .tab-switcher {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        border-radius: 24px;
+    }
+
+    .tab-trigger {
+        width: 100%;
+    }
+}
+
+.prediction-result-panel {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-soft);
+}
+
+.prediction-result-panel h2 {
+    margin: 0.25rem 0 0.4rem;
+}
+
+.prediction-result-panel.fraud {
+    background: linear-gradient(135deg, rgba(93, 21, 17, 0.95), rgba(49, 18, 24, 0.92));
+}
+
+.prediction-result-panel.safe {
+    background: linear-gradient(135deg, rgba(18, 62, 47, 0.95), rgba(17, 42, 49, 0.92));
+}
+
+.prediction-result-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    min-width: 340px;
+}
+
+.prediction-result-metrics div {
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.prediction-result-metrics span {
+    display: block;
+    color: var(--text-soft);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.prediction-result-metrics strong {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 1.35rem;
+    color: var(--text-strong);
+}
+
+@media (max-width: 960px) {
+    .prediction-result-panel {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .prediction-result-metrics {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 720px) {
+    .prediction-result-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.stats-grid article p,
+.grid article p {
+    color: var(--text-strong) !important;
+}
+
+.grid article header,
+.prediction-section article header,
+article header {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.grid article header h2,
+article header h2 {
+    color: var(--text-strong) !important;
+}
+
+.grid > article,
+.stats-grid > article {
+    background: linear-gradient(180deg, rgba(16, 21, 31, 0.96) 0%, rgba(22, 29, 42, 0.92) 100%) !important;
+}
+
+.grid > article > header,
+.stats-grid > article > header {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.grid > article > header h2,
+.stats-grid > article > header h2 {
+    color: var(--text-strong) !important;
+    margin: 0 0 0.75rem 0 !important;
+}
+
+.grid > article table,
+.grid > article thead,
+.grid > article tbody,
+.grid > article tr,
+.grid > article th,
+.grid > article td {
+    background: transparent !important;
+}
+
+.grid > article thead th {
+    color: var(--text-strong) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.grid > article tbody td {
+    color: var(--text-strong) !important;
+}
+
+.input-intro h2,
+.input-intro p,
+.input-intro strong,
+.input-intro .input-intro-note span,
+.input-intro .input-intro-note strong {
+    color: var(--text-strong) !important;
+}
+
+.rate-card h3 {
+    color: var(--text-strong) !important;
+}
+
+.metric-card h2,
+.prediction-section h2 {
+    color: var(--text-strong) !important;
+}
+
+.grid article h1,
+.grid article h2 {
+    color: var(--text-strong) !important;
+}
+
+.entry-card h2 {
+    color: var(--text-strong) !important;
+}
+
+.form-field select,
+.entry-form select,
+select {
+    color-scheme: dark;
+    background-color: rgba(28, 35, 49, 0.96) !important;
+    color: var(--text-strong) !important;
+}
+
+.form-field select option,
+.entry-form select option,
+select option {
+    background-color: #1b2330 !important;
+    color: var(--text-strong) !important;
+}
+
+.form-field select option:checked,
+.entry-form select option:checked,
+select option:checked {
+    background: linear-gradient(135deg, #d3683c, #ef9f5f) !important;
+    color: #fff7ef !important;
+}
+
+.prediction-result-panel,
+.prediction-result-panel h2,
+.prediction-result-panel p,
+.prediction-result-panel strong,
+.prediction-result-panel .eyebrow {
+    color: var(--text-strong) !important;
+}
+
+.prediction-table,
+.prediction-table tbody tr,
+.prediction-table td,
+.prediction-table th {
+    color: #1f2937 !important;
+}
+
+.prediction-table thead th {
+    color: #8c5735 !important;
+}
+
+.prediction-table tbody td code,
+.prediction-table tbody td a {
+    color: #1f2937 !important;
+}
+
+.prediction-table-wrap {
+    background: rgba(255, 255, 255, 0.96) !important;
+}
+
+.probability-pill {
+    background: #fff3dd !important;
+    color: #b86a00 !important;
+    border: 1px solid rgba(184, 106, 0, 0.18);
+}
+
+.result-pill.fraud {
+    background: #ffe3df !important;
+    color: #c0392b !important;
+    border: 1px solid rgba(192, 57, 43, 0.18);
+}
+
+.result-pill.safe {
+    background: #dcfcef !important;
+    color: #117a65 !important;
+    border: 1px solid rgba(17, 122, 101, 0.18);
+}

@@ -1,0 +1,49 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Local dataset
+/dataset/
+
+# SQLite / local database
+*.sqlite3
+!db.sqlite3
+
+# Machine learning artifacts
+ml_models/*.pkl
+ml_models/*.joblib
+
+# Test / tooling cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django runtime files
+*.log
+media/
+staticfiles/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Fraud Detection{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+    <div class="page-shell">
+        <main class="container app-shell">
+            <nav class="main-nav">
+                <ul>
+                    <li>
+                        <a href="{% url 'dashboard' %}" class="brand-lockup">
+                            <span class="brand-kicker">Fraud Analytics Hub</span>
+                            <strong>Fraud Detection Dashboard</strong>
+                        </a>
+                    </li>
+                </ul>
+                <ul>
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'employee_list' %}">Karyawan</a></li>
+                    <li><a href="{% url 'payroll_list' %}">Payroll</a></li>
+                    <li><a href="{% url 'procurement_list' %}">Procurement</a></li>
+                    <li><a href="{% url 'fraud_prediction' %}">Prediksi RF</a></li>
+                </ul>
+            </nav>
+            {% if messages %}
+            <section class="flash-stack">
+                {% for message in messages %}
+                <article class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</article>
+                {% endfor %}
+            </section>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>
